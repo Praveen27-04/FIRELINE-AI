@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="FireGuard AI Wildfire Monitoring Platform">
+
+    <title>FireGuard AI | Wildfire Intelligence</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">FG</div>
+            <div>
+                <h2>FireGuard AI</h2>
+                <small>Wildfire Intelligence</small>
+            </div>
+        </div>
+
+        <div class="nav-heading">WORKSPACE</div>
+
+        <nav>
+            <a class="nav-link active" href="#overview">◈ Overview</a>
+            <a class="nav-link" href="#forest">♧ 3D Forest</a>
+            <a class="nav-link" href="#sensors">⌁ Sensors</a>
+            <a class="nav-link" href="#alerts">⚠ Alerts</a>
+            <a class="nav-link" href="#resources">◉ Resources</a>
+            <a class="nav-link" href="#analytics">▥ Analytics</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <span class="status-dot"></span>
+            <span>System foundation</span>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">WILDFIRE MONITORING PLATFORM</p>
+                <h1>Command Center</h1>
+            </div>
+
+            <div class="system-status">
+                <span class="status-dot"></span>
+                <span id="connection-status">Connecting...</span>
+            </div>
+        </header>
+
+        <section class="welcome">
+            <div>
+                <p class="eyebrow">INTELLIGENT FOREST MONITORING</p>
+                <h2>Welcome to FireGuard AI</h2>
+                <p>
+                    A digital forest environment for monitoring,
+                    simulating and understanding wildfire risks.
+                </p>
+            </div>
+
+            <div class="welcome-symbol">♧</div>
+        </section>
+
+        <section class="section" id="overview">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">SYSTEM OVERVIEW</p>
+                    <h2>Monitoring Summary</h2>
+                </div>
+
+                <span class="demo-label">DEVELOPMENT MODE</span>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <span class="stat-label">Forest Grid</span>
+                    <h3 id="grid-size">64 × 64</h3>
+                    <p>Virtual forest cells</p>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-label">Total Cells</span>
+                    <h3 id="total-cells">4,096</h3>
+                    <p>100m × 100m each</p>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-label">Virtual Sensors</span>
+                    <h3>4 Types</h3>
+                    <p>Planned simulation module</p>
+                </div>
+
+                <div class="stat-card">
+                    <span class="stat-label">Simulation</span>
+                    <h3 id="simulation-status">Not Started</h3>
+                    <p>10-minute intervals</p>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="section" id="forest">
+
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">DIGITAL FOREST ENVIRONMENT</p>
+                    <h2>3D Forest Preview</h2>
+                </div>
+            </div>
+
+            <div class="forest-preview">
+                <div class="forest-overlay">
+                    <span class="preview-tag">3D ENGINE — UPCOMING</span>
+
+                    <h2>Virtual Forest Environment</h2>
+
+                    <p>
+                        Our realistic 3D forest terrain and interactive
+                        vegetation will be introduced in Stage 3.
+                    </p>
+
+                    <span class="preview-grid">64 × 64 GRID DESIGN</span>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="section lower-grid">
+
+            <div class="panel" id="sensors">
+                <p class="eyebrow">ENVIRONMENTAL MONITORING</p>
+                <h2>Virtual Sensor Network</h2>
+
+                <div class="sensor-list">
+                    <div class="sensor-item">
+                        <span>Temperature</span>
+                        <span class="planned">Planned</span>
+                    </div>
+
+                    <div class="sensor-item">
+                        <span>Smoke</span>
+                        <span class="planned">Planned</span>
+                    </div>
+
+                    <div class="sensor-item">
+                        <span>Humidity</span>
+                        <span class="planned">Planned</span>
+                    </div>
+
+                    <div class="sensor-item">
+                        <span>Wind</span>
+                        <span class="planned">Planned</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel" id="alerts">
+                <p class="eyebrow">EVENT MONITORING</p>
+                <h2>Recent Alerts</h2>
+
+                <div class="empty-state">
+                    <div class="empty-icon">✓</div>
+                    <p>No simulation alerts yet.</p>
+                    <small>Alerts will appear when simulation is running.</small>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="panel api-panel" id="analytics">
+
+            <div>
+                <p class="eyebrow">BACKEND CONNECTION</p>
+                <h2>Application Diagnostics</h2>
+            </div>
+
+            <div class="api-details">
+                <p>Backend: <strong id="backend-status">Checking...</strong></p>
+                <p>Database: <strong id="database-status">Checking...</strong></p>
+                <p>API: <strong>/api/health</strong></p>
+            </div>
+
+            <button id="refresh-button">Refresh Status</button>
+
+        </section>
+
+        <footer>
+            FireGuard AI · Wildfire Intelligence Platform · Development Build
+        </footer>
+
+    </main>
+</div>
+
+<script src="/static/script.js"></script>
+
+</body>
+</html>

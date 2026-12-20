@@ -1,0 +1,21 @@
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Database
+*.db
+
+# IDE
+.vscode/
+
+# Temporary files
+*.log
+.DS_Store
