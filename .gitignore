@@ -1,5 +1,5 @@
 
-# Python
+# Python environments
 .venv/
 venv/
 __pycache__/
@@ -10,7 +10,7 @@ __pycache__/
 .env.*
 !.env.example
 
-# Database
+# Database files
 *.db
 
 # IDE
