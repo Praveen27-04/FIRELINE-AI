@@ -1,8 +1,9 @@
-﻿import streamlit as st
+import streamlit as st
 
 from frontend.controls import render_controls
 from frontend.map_view import render_forest_map
 from frontend.analytics import render_analytics
+from frontend.simulation_panel import render_simulation_panel
 
 
 st.set_page_config(
@@ -318,10 +319,11 @@ st.info(
 )
 
 
+render_simulation_panel(settings)
+
 # FOOTER
 st.markdown("""
 <div class="footer">
     FIRELINE • AUTONOMOUS WILDFIRE INTELLIGENCE • HACKATHON PROTOTYPE
 </div>
 """, unsafe_allow_html=True)
-
