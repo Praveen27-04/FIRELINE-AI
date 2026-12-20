@@ -1,207 +1,157 @@
 ﻿import streamlit as st
 
-from controls import render_controls
-from map_view import render_forest_map
-from analytics import render_analytics
+from frontend.controls import render_controls
+from frontend.map_view import render_forest_map
+from frontend.analytics import render_analytics
 
 
-# PAGE CONFIGURATION
 st.set_page_config(
     page_title="FIRELINE | Command Center",
     page_icon="🔥",
     layout="wide",
-    initial_sidebar_state="auto"
+    initial_sidebar_state="expanded"
 )
 
-
-# CUSTOM CSS
 st.markdown("""
 <style>
-
-@import url(
-'https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Inter:wght@400;500;600;700&display=swap'
-);
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
 
 .stApp {
     background:
-        radial-gradient(
-            ellipse at top left,
-            #123b2a,
-            transparent 45%
-        ),
-        linear-gradient(
-            135deg,
-            #06100c,
-            #091a13,
-            #07110d
-        );
-
-    color: #e5f5eb;
+        radial-gradient(circle at 15% 5%, #12351e 0%, transparent 30%),
+        linear-gradient(135deg, #06110b, #091a10 55%, #06100b);
+    color: #e8f5ec;
     font-family: 'Inter', sans-serif;
 }
 
-[data-testid="stSidebar"] {
-    background: linear-gradient(
-        180deg,
-        #0b2118,
-        #06100c
-    );
-    border-right: 1px solid #1b5038;
+header[data-testid="stHeader"] {
+    background: transparent;
 }
 
-h1 {
-    font-family: 'Orbitron', sans-serif !important;
-    color: #e6fff0 !important;
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #0b2113, #07130c);
+    border-right: 1px solid #1c5930;
+}
+
+h1, h2, h3 {
+    color: #e8f5ec !important;
+}
+
+.hero {
+    padding: 28px 30px;
+    border: 1px solid #246b3c;
+    border-radius: 18px;
+    background: linear-gradient(115deg, #102e1b, #0b1d12 65%, #172b16);
+    box-shadow: 0 0 28px rgba(44, 210, 99, 0.10);
+    margin-bottom: 22px;
+}
+
+.hero-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(30px, 4vw, 48px);
+    font-weight: 800;
+    letter-spacing: 4px;
+    color: #55f28b;
+    margin: 0;
+}
+
+.hero-subtitle {
+    color: #a8c9b2;
     letter-spacing: 2px;
+    font-size: 12px;
+    margin-top: 8px;
 }
 
-h2, h3 {
-    color: #e6fff0 !important;
+.status-online {
+    display: inline-block;
+    color: #58f28c;
+    border: 1px solid #25894a;
+    background: #10351e;
+    padding: 7px 13px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
 }
 
-[data-testid="stMetric"] {
-    background: linear-gradient(
-        145deg,
-        #102b1e,
-        #0a1912
-    );
-    border: 1px solid #205d3d;
-    border-radius: 14px;
-    padding: 15px;
-    box-shadow: 0 0 18px rgba(16,185,129,0.08);
-}
-
-.stButton > button {
-    border: 1px solid #248653;
-    border-radius: 9px;
-    background: linear-gradient(
-        100deg,
-        #14532d,
-        #166534
-    );
-    color: white;
-    font-weight: 600;
-    min-height: 44px;
-}
-
-.stButton > button:hover {
-    border-color: #6ee7b7;
-    color: white;
+.live-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: #4cff88;
+    border-radius: 50%;
+    margin-right: 7px;
+    box-shadow: 0 0 10px #4cff88;
 }
 
 .section-label {
-    color: #6ee7b7;
-    font-size: 12px;
+    color: #67e994;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
     letter-spacing: 2px;
-    font-weight: 700;
-    margin-top: 20px;
-    margin-bottom: 12px;
+    border-bottom: 1px solid #214d30;
+    padding-bottom: 10px;
+    margin: 22px 0 15px 0;
 }
 
-.hero-panel {
-    background: linear-gradient(
-        110deg,
-        #062d1d,
-        #0c1c14
-    );
-    border: 1px solid #236443;
-    border-radius: 16px;
-    padding: 20px;
-    margin-bottom: 20px;
+div[data-testid="stMetric"] {
+    background: linear-gradient(145deg, #10271a, #0a1910);
+    border: 1px solid #245438;
+    border-radius: 13px;
+    padding: 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+}
+
+div[data-testid="stMetricLabel"] {
+    color: #9bbba5;
+}
+
+div[data-testid="stMetricValue"] {
+    color: #62ed91;
+}
+
+div[data-testid="stMetricDelta"] {
+    color: #a6d9b4;
+}
+
+div[data-testid="stButton"] button {
+    background: linear-gradient(90deg, #16783b, #24b85c);
+    color: white;
+    border: 1px solid #54e989;
+    border-radius: 9px;
+    font-weight: 700;
+}
+
+div[data-testid="stButton"] button:hover {
+    background: linear-gradient(90deg, #219c4e, #35d875);
+    border-color: #8affad;
+    color: white;
+}
+
+div[data-testid="stAlert"] {
+    border-radius: 10px;
 }
 
 .footer {
-    color: #668675;
     text-align: center;
+    color: #789783;
     font-size: 11px;
-    padding: 20px;
+    letter-spacing: 1px;
+    padding: 24px 0 8px 0;
 }
 
-/* MOBILE RESPONSIVENESS */
-
-@media (max-width: 768px) {
-
-    [data-testid="stMainBlockContainer"] {
-        padding: 1rem 0.7rem 2rem 0.7rem;
-    }
-
-    [data-testid="stHorizontalBlock"] {
-        flex-wrap: wrap;
-        gap: 0.5rem;
-    }
-
-    [data-testid="stHorizontalBlock"] > div {
-        flex: 1 1 100% !important;
-        min-width: 100% !important;
-    }
-
-    [data-testid="stMetric"] {
-        padding: 12px;
-    }
-
-    [data-testid="stMetricValue"] {
-        font-size: 22px;
-    }
-
-    .hero-panel {
-        padding: 16px;
-    }
-
-    h1 {
-        font-size: 25px !important;
-    }
-
-    h2 {
-        font-size: 21px !important;
-    }
-
-    .section-label {
-        font-size: 10px;
-    }
+div[data-testid="stTabs"] button {
+    color: #b9d7c1;
 }
 
-@media (max-width: 480px) {
-
-    [data-testid="stMainBlockContainer"] {
-        padding-left: 0.5rem;
-        padding-right: 0.5rem;
-    }
-
-    h1 {
-        font-size: 22px !important;
-    }
-
-    [data-testid="stMetricValue"] {
-        font-size: 19px;
-    }
+div[data-testid="stTabs"] button[aria-selected="true"] {
+    color: #5cf08e;
 }
-
 </style>
 """, unsafe_allow_html=True)
 
 
-# HEADER
-st.markdown(
-    '<div class="hero-panel">',
-    unsafe_allow_html=True
-)
-
-st.caption("● FIRELINE COMMAND CENTER")
-
-st.title("🔥 FIRELINE")
-
-st.markdown(
-    "**AUTONOMOUS WILDFIRE SIMULATION**"
-)
-
-st.caption(
-    "CONTAINMENT INTELLIGENCE | OOTY HACKS 2026"
-)
-
-st.markdown("</div>", unsafe_allow_html=True)
-
-
-# CONTROLS
+# SIDEBAR CONTROLS
 settings = render_controls()
 
 temperature = settings["temperature"]
@@ -211,32 +161,63 @@ wind_direction = settings["wind_direction"]
 status = settings["status"]
 
 
-# SYSTEM STATUS
-st.markdown("### SYSTEM STATUS")
+# HEADER
+st.markdown("""
+<div class="hero">
+    <div class="hero-title">🔥 FIRELINE</div>
+    <div class="hero-subtitle">
+        AUTONOMOUS WILDFIRE SIMULATION & CONTAINMENT INTELLIGENCE
+    </div>
+    <br>
+    <span class="status-online">
+        <span class="live-dot"></span> COMMAND CENTER ONLINE
+    </span>
+</div>
+""", unsafe_allow_html=True)
 
-if status == "Running":
-    st.info(
-        "Interface state: Running. "
-        "Actual simulation engine is not connected yet."
-    )
 
-elif status == "Paused":
-    st.warning(
-        "Interface state: Paused. "
-        "Actual simulation engine is not connected yet."
-    )
+# SYSTEM OVERVIEW
+st.markdown(
+    '<div class="section-label">🛰️ SYSTEM OVERVIEW</div>',
+    unsafe_allow_html=True
+)
 
-else:
-    st.success(
-        "Interface ready. Waiting for simulation integration."
-    )
+status_col1, status_col2, status_col3 = st.columns(3)
+
+with status_col1:
+    st.metric("🟢 SYSTEM STATUS", "ONLINE")
+
+with status_col2:
+    st.metric("🌲 FOREST GRID", "64 × 64")
+
+with status_col3:
+    st.metric("📡 TOTAL CELLS", "4,096")
+
+
+# ENVIRONMENTAL CONDITIONS
+st.markdown(
+    '<div class="section-label">🌦️ ENVIRONMENTAL CONDITIONS</div>',
+    unsafe_allow_html=True
+)
+
+env1, env2, env3, env4 = st.columns(4)
+
+with env1:
+    st.metric("🌡️ TEMPERATURE", f"{temperature} °C")
+
+with env2:
+    st.metric("💧 HUMIDITY", f"{humidity}%")
+
+with env3:
+    st.metric("💨 WIND SPEED", f"{wind_speed} km/h")
+
+with env4:
+    st.metric("🧭 WIND DIRECTION", wind_direction)
 
 
 # FOREST MAP
 st.markdown(
-    '<div class="section-label">'
-    '01 / FOREST INTELLIGENCE'
-    '</div>',
+    '<div class="section-label">🗺️ FOREST INTELLIGENCE MAP</div>',
     unsafe_allow_html=True
 )
 
@@ -247,58 +228,56 @@ risk = render_forest_map(
 )
 
 
-# SYSTEM OVERVIEW
+# THREAT INTELLIGENCE
 st.markdown(
-    '<div class="section-label">'
-    '02 / SYSTEM OVERVIEW'
-    '</div>',
+    '<div class="section-label">🚨 THREAT INTELLIGENCE</div>',
     unsafe_allow_html=True
 )
 
-m1, m2 = st.columns(2)
-m3, m4 = st.columns(2)
+low = int((risk < 40).sum())
+moderate = int(((risk >= 40) & (risk < 60)).sum())
+high = int(((risk >= 60) & (risk < 80)).sum())
+critical = int((risk >= 80).sum())
 
-m1.metric("FOREST GRID", "64 × 64")
-m2.metric("TOTAL CELLS", "4,096")
+m1, m2, m3, m4 = st.columns(4)
 
-m3.metric(
-    "AVERAGE RISK",
-    f"{risk.mean():.1f}%"
-)
+with m1:
+    st.metric("🟢 LOW RISK", f"{low:,}")
 
-m4.metric(
-    "HIGH-RISK CELLS",
-    f"{(risk >= 70).sum():,}"
-)
+with m2:
+    st.metric("🟡 MODERATE RISK", f"{moderate:,}")
+
+with m3:
+    st.metric("🟠 HIGH RISK", f"{high:,}")
+
+with m4:
+    st.metric("🔴 CRITICAL RISK", f"{critical:,}")
 
 
-# ENVIRONMENT
-st.divider()
+total_high = high + critical
+average_risk = float(risk.mean())
 
-st.markdown(
-    '<div class="section-label">'
-    '03 / ENVIRONMENTAL MONITORING'
-    '</div>',
-    unsafe_allow_html=True
-)
+st.markdown("---")
 
-e1, e2 = st.columns(2)
-e3, e4 = st.columns(2)
+summary1, summary2 = st.columns(2)
 
-e1.metric("TEMPERATURE", f"{temperature} °C")
-e2.metric("HUMIDITY", f"{humidity}%")
+with summary1:
+    st.metric(
+        "⚠️ HIGH / CRITICAL CELLS",
+        f"{total_high:,}",
+        f"{(total_high / 4096) * 100:.1f}% of forest grid"
+    )
 
-e3.metric("WIND SPEED", f"{wind_speed} km/h")
-e4.metric("WIND DIRECTION", wind_direction)
+with summary2:
+    st.metric(
+        "📊 AVERAGE RISK SCORE",
+        f"{average_risk:.1f}/100"
+    )
 
 
 # ANALYTICS
-st.divider()
-
 st.markdown(
-    '<div class="section-label">'
-    '04 / INTELLIGENCE ANALYTICS'
-    '</div>',
+    '<div class="section-label">📈 ANALYTICS & INSIGHTS</div>',
     unsafe_allow_html=True
 )
 
@@ -310,16 +289,39 @@ render_analytics(
 )
 
 
-# FOOTER
-st.divider()
-
+# RESPONSE INTELLIGENCE
 st.markdown(
-    """
-    <div class="footer">
-        FIRELINE • OOTY HACKS 2026<br>
-        SYNTHETIC DEMONSTRATION<br>
-        NOT FOR REAL-WORLD FIRE RESPONSE
-    </div>
-    """,
+    '<div class="section-label">🚒 RESPONSE INTELLIGENCE</div>',
     unsafe_allow_html=True
 )
+
+response1, response2, response3 = st.columns(3)
+
+with response1:
+    st.metric("🚒 RESPONSE UNITS", "3", "Prototype units")
+
+with response2:
+    st.metric(
+        "🎯 PRIORITY ZONES",
+        f"{critical + high:,}",
+        "High / Critical cells"
+    )
+
+with response3:
+    st.metric("🧠 SIMULATION CONTROL", status.upper())
+
+
+st.info(
+    "ℹ️ FIRELINE currently uses synthetic environmental and forest data. "
+    "The dashboard visualizes simulation risk; it is not a real-world "
+    "wildfire detection or emergency-response system."
+)
+
+
+# FOOTER
+st.markdown("""
+<div class="footer">
+    FIRELINE • AUTONOMOUS WILDFIRE INTELLIGENCE • HACKATHON PROTOTYPE
+</div>
+""", unsafe_allow_html=True)
+
