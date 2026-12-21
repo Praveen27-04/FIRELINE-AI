@@ -29,12 +29,15 @@ def main():
     else:
         print("No available units.")
 
-    allocations = allocate_resources(units, fire_zones)
+    allocation_result = allocate_resources(units, fire_zones)
 
     print("\nResource Allocation:")
 
-    for allocation in allocations:
+    for allocation in allocation_result["allocations"]:
         print(allocation)
+
+    if allocation_result["unassigned_zones"]:
+        print("Unassigned zones:", allocation_result["unassigned_zones"])
 
     print("\nFinal Unit Status:")
 

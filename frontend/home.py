@@ -1,13 +1,45 @@
-﻿import streamlit as st
+
+import os
+import sys
+import streamlit as st
+
+# --------------------------------------------------
+# PROJECT ROOT
+# --------------------------------------------------
+
+PROJECT_ROOT = os.path.dirname(
+    os.path.dirname(os.path.abspath(__file__))
+)
+
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
+from config import (
+    GRID_SIZE,
+    TOTAL_CELLS,
+    PROJECT_VERSION
+)
+
+
+# --------------------------------------------------
+# PAGE CONFIGURATION
+# --------------------------------------------------
+
+# --------------------------------------------------
+# HOME PAGE
+# --------------------------------------------------
 
 def render_home():
+
+    # CUSTOM CSS
     st.markdown("""
     <style>
     @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800&family=Inter:wght@400;600;700&display=swap');
 
     .stApp {
-        background: radial-gradient(circle at 15% 15%, #183b27, transparent 38%),
-                    linear-gradient(135deg, #060e09, #101c13);
+        background:
+            radial-gradient(circle at 15% 15%, #183b27, transparent 38%),
+            linear-gradient(135deg, #060e09, #101c13);
         color: #eaffed;
     }
 
@@ -46,7 +78,9 @@ def render_home():
         letter-spacing: 3px;
     }
 
-    .brand span { color: #78e08f; }
+    .brand span {
+        color: #78e08f;
+    }
 
     .subtitle {
         color: #b4cbb9;
@@ -104,7 +138,9 @@ def render_home():
         min-height: 170px;
     }
 
-    .module-icon { font-size: 28px; }
+    .module-icon {
+        font-size: 28px;
+    }
 
     .module-title {
         color: #eaffed;
@@ -137,98 +173,146 @@ def render_home():
         font-weight: 800;
         letter-spacing: 1px;
     }
+
+    .stButton > button:hover {
+        border: 1px solid #d5ffdc;
+        color: #07140b;
+    }
     </style>
     """, unsafe_allow_html=True)
 
-    st.markdown("""
+    # HERO SECTION
+    st.html("""
     <div class="hero">
-        <div class="eyebrow">AUTONOMOUS WILDFIRE INTELLIGENCE SYSTEM</div>
-        <div class="brand">🔥 FIRE<span>LINE</span></div>
+        <div class="eyebrow">
+            AUTONOMOUS WILDFIRE INTELLIGENCE SYSTEM
+        </div>
+
+        <div class="brand">
+            🔥 FIRE<span>LINE</span>
+        </div>
+
         <div class="subtitle">
             Simulate wildfire scenarios. Analyze environmental risk.
-            Coordinate intelligent containment strategies.
+            Explore simulated response strategies.
             One unified command platform.
         </div>
-        <div class="status">● SYSTEM ONLINE | SIMULATION MODE</div>
-    </div>
-    """, unsafe_allow_html=True)
 
-    st.markdown('<div class="section">01 / SYSTEM OVERVIEW</div>',
-                unsafe_allow_html=True)
+        <div class="status">
+            ● SYSTEM ONLINE | SIMULATION MODE
+        </div>
+    </div>
+    """)
+
+    # SYSTEM OVERVIEW
+    st.html("""
+    <div class="section">
+        01 / SYSTEM OVERVIEW
+    </div>
+    """)
 
     a, b = st.columns([2, 1])
 
     with a:
-        st.markdown("""
+        st.html("""
         <div class="subtitle">
             <b style="color:#effff1;font-size:21px;">
                 Intelligent wildfire simulation starts here.
-            </b><br><br>
+            </b>
+            <br><br>
             FIRELINE combines forest intelligence, fire-risk analysis,
             simulation and coordinated response agents in one platform.
         </div>
-        """, unsafe_allow_html=True)
+        """)
 
     with b:
-        st.markdown("""
+        st.html("""
         <div class="card">
             <div class="card-label">PLATFORM STATUS</div>
-            <div class="card-value" style="color:#8cf0a0;">READY</div>
-            <div class="module-desc">Simulation interface initialized</div>
+            <div class="card-value" style="color:#8cf0a0;">
+                READY
+            </div>
+            <div class="module-desc">
+                Simulation interface initialized
+            </div>
         </div>
-        """, unsafe_allow_html=True)
+        """)
 
-    if st.button("🔥 OPEN COMMAND CENTER", use_container_width=True):
+    # COMMAND CENTER BUTTON
+    if st.button(
+        "🔥 OPEN COMMAND CENTER",
+        use_container_width=True
+    ):
         st.switch_page("frontend/dashboard.py")
 
-    st.markdown('<div class="section">02 / FOREST GRID SPECIFICATIONS</div>',
-                unsafe_allow_html=True)
-
-    from config import GRID_SIZE, TOTAL_CELLS, PROJECT_VERSION
+    # FOREST GRID SPECIFICATIONS
+    st.html("""
+    <div class="section">
+        02 / FOREST GRID SPECIFICATIONS
+    </div>
+    """)
 
     c1, c2, c3 = st.columns(3)
+
     metrics = [
         (c1, "FOREST GRID", f"{GRID_SIZE} × {GRID_SIZE}"),
         (c2, "TOTAL CELLS", f"{TOTAL_CELLS:,}"),
-        (c3, "PROJECT VERSION", PROJECT_VERSION),
+        (c3, "PROJECT VERSION", PROJECT_VERSION)
     ]
 
     for col, label, value in metrics:
         with col:
-            st.markdown(f"""
+            st.html(f"""
             <div class="card">
                 <div class="card-label">{label}</div>
                 <div class="card-value">{value}</div>
             </div>
-            """, unsafe_allow_html=True)
+            """)
 
-    st.markdown('<div class="section">03 / INTELLIGENCE MODULES</div>',
-                unsafe_allow_html=True)
+    # INTELLIGENCE MODULES
+    st.html("""
+    <div class="section">
+        03 / INTELLIGENCE MODULES
+    </div>
+    """)
 
     modules = [
-        ("🌲", "FOREST INTELLIGENCE",
-         "Synthetic terrain and environmental monitoring."),
-        ("🧠", "RISK & FIRE SIMULATION",
-         "Risk analysis and simulated wildfire propagation."),
-        ("🚒", "AGENT COORDINATION",
-         "Firefighting unit coordination and resource allocation."),
+        (
+            "🌲",
+            "FOREST INTELLIGENCE",
+            "Synthetic terrain and environmental monitoring."
+        ),
+        (
+            "🧠",
+            "RISK & FIRE SIMULATION",
+            "Risk analysis and simulated wildfire propagation."
+        ),
+        (
+            "🚒",
+            "AGENT COORDINATION",
+            "Firefighting unit coordination and resource allocation."
+        )
     ]
 
     cols = st.columns(3)
 
     for col, (icon, title, desc) in zip(cols, modules):
         with col:
-            st.markdown(f"""
+            st.html(f"""
             <div class="card module">
                 <div class="module-icon">{icon}</div>
                 <div class="module-title">{title}</div>
                 <div class="module-desc">{desc}</div>
             </div>
-            """, unsafe_allow_html=True)
+            """)
 
-    st.markdown("""
+    # FOOTER
+    st.html("""
     <div class="footer">
         FIRELINE • OOTY HACKS 2026 • SIMULATION ENVIRONMENT
+        <br><br>
+        SYNTHETIC DEMONSTRATION |
+        NOT FOR REAL-WORLD FIRE RESPONSE
     </div>
-    """, unsafe_allow_html=True)
+    """)
 

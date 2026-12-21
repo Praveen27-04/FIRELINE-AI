@@ -1,242 +1,306 @@
-﻿"""
-FIRELINE - Simulation Manager
-PS1: THE WIND SHIFT
 
-Synthetic educational simulation only.
+"""
+FIRELINE - Simulation Manager
+Member 2: Backend & Data
+
+Central integration module for backend components.
+
+Integrated:
+1. Forest Data Generator
+2. Weather Manager
+3. Results Manager
+4. Firefighting Units
+5. Resource Optimisation
+6. Unit Movement
+
+AI fire-risk prediction and simulation will be
+connected after Member 3's interfaces are confirmed.
 """
 
-from ai_engine.fire_spread import FireSpreadSimulator
-from ai_engine.risk_prediction import RiskPredictor
+from copy import deepcopy
 
-from backend.event_generator import generate_wind_shift_scenario
+from backend.data_generator import generate_forest
 
-from agents.firefighting_units import FirefightingUnit
-from agents.unit_failure_manager import (
-    mark_unit_failed,
-    get_available_units
+from backend.weather_manager import (
+    get_weather_data as read_weather,
+    update_weather as change_weather,
+    reset_weather as restore_weather
 )
+
+from backend.results_manager import (
+    get_analytics as calculate_analytics
+)
+
+from agents.firefighting_units import units as DEFAULT_UNITS
+
 from agents.resource_optimisation import allocate_resources
 
+from agents.unit_movement import (
+    calculate_distance,
+    find_nearest_unit
+)
 
-class SimulationManager:
 
-    DIRECTION_MAP = {
-        "North": "North",
-        "South": "South",
-        "East": "East",
-        "West": "West",
-        "North-East": "Northeast",
-        "North-West": "Northwest",
-        "South-East": "Southeast",
-        "South-West": "Southwest",
-        "Northeast": "Northeast",
-        "Northwest": "Northwest",
-        "Southeast": "Southeast",
-        "Southwest": "Southwest"
+# --------------------------------------------------
+# INITIALISE SHARED SIMULATION STATE
+# --------------------------------------------------
+
+def create_firefighting_units():
+    """Create fresh copies of default firefighting units."""
+    return deepcopy(DEFAULT_UNITS)
+
+
+_forest_data = generate_forest()
+_simulation_step = 0
+_simulation_time = 0.0
+_simulation_status = "ready"
+
+_fire_spread_history = []
+_firefighting_units = create_firefighting_units()
+_optimization_results = {}
+
+
+# --------------------------------------------------
+# FOREST DATA
+# --------------------------------------------------
+
+def get_forest_data():
+    """Return current forest dataset."""
+    return _forest_data
+
+
+# --------------------------------------------------
+# WEATHER MANAGEMENT
+# --------------------------------------------------
+
+def get_weather_data():
+    """Return current weather conditions."""
+    return read_weather()
+
+
+def update_weather(temperature, humidity, wind_speed, wind_direction):
+    """Validate and update weather conditions."""
+    return change_weather(
+        temperature,
+        humidity,
+        wind_speed,
+        wind_direction
+    )
+
+
+# --------------------------------------------------
+# AI AND FIRE SIMULATION INTEGRATION
+# --------------------------------------------------
+
+def calculate_fire_risk():
+    """Connect to Member 3's risk prediction module."""
+    raise NotImplementedError(
+        "Fire risk prediction is not connected yet. "
+        "Waiting for Member 3's module interface."
+    )
+
+
+def start_simulation():
+    """Start the fire simulation when its engine is connected."""
+    raise NotImplementedError(
+        "Fire simulation engine is not connected yet."
+    )
+
+
+def pause_simulation():
+    """Pause the running simulation."""
+    global _simulation_status
+
+    if _simulation_status != "running":
+        raise RuntimeError("Simulation is not running.")
+
+    _simulation_status = "paused"
+
+    return get_simulation_state()
+
+
+def resume_simulation():
+    """Resume a paused simulation."""
+    global _simulation_status
+
+    if _simulation_status != "paused":
+        raise RuntimeError("Simulation is not paused.")
+
+    raise NotImplementedError(
+        "Resume integration requires Member 3's simulation engine."
+    )
+
+
+# --------------------------------------------------
+# RESET SIMULATION
+# --------------------------------------------------
+
+def reset_simulation():
+    """Reset forest, weather and simulation state."""
+
+    global _forest_data
+    global _simulation_step
+    global _simulation_time
+    global _simulation_status
+    global _fire_spread_history
+    global _firefighting_units
+    global _optimization_results
+
+    _forest_data = generate_forest()
+
+    restore_weather()
+
+    _simulation_step = 0
+    _simulation_time = 0.0
+    _simulation_status = "ready"
+
+    _fire_spread_history = []
+
+    _firefighting_units = create_firefighting_units()
+
+    _optimization_results = {}
+
+    return get_simulation_state()
+
+
+# --------------------------------------------------
+# SIMULATION STATE
+# --------------------------------------------------
+
+def get_simulation_state():
+    """Return current simulation state."""
+
+    return {
+        "status": _simulation_status,
+        "simulation_step": _simulation_step,
+        "simulation_time_minutes": _simulation_time,
+        "forest_data": _forest_data,
+        "weather": get_weather_data()
     }
 
-    def __init__(
-        self,
-        grid_size=64,
-        temperature=32,
-        humidity=45,
-        wind_speed=15,
-        wind_direction="North"
-    ):
 
-        normalized_direction = self.DIRECTION_MAP.get(wind_direction)
+# --------------------------------------------------
+# ANALYTICS
+# --------------------------------------------------
 
-        if normalized_direction is None:
-            raise ValueError(
-                f"Unsupported wind direction: {wind_direction}"
-            )
+def get_analytics():
+    """Calculate analytics from actual current data."""
 
-        self.temperature = max(10, min(50, temperature))
-        self.humidity = max(0, min(100, humidity))
-
-        self.simulator = FireSpreadSimulator(grid_size=grid_size)
-        self.predictor = RiskPredictor(grid_size=grid_size)
-
-        self.simulator.update_environment(
-            temperature=self.temperature,
-            humidity=self.humidity,
-            wind_speed=max(0, min(60, wind_speed)),
-            wind_direction=normalized_direction
-        )
-
-        self.units = [
-            FirefightingUnit("F001", (2, 3), 1000),
-            FirefightingUnit("F002", (5, 6), 1500),
-            FirefightingUnit("F003", (8, 2), 800)
-        ]
-
-        self.events = generate_wind_shift_scenario(
-            current_direction=normalized_direction,
-            current_speed=self.simulator.wind_speed
-        )
-
-        self.event_history = []
-        self.results_history = []
-        self.allocations = []
-
-        self.simulator.add_ignition((10, 10))
-        self.simulator.add_ignition((45, 45))
-
-    def process_events(self, current_step):
-
-        for scheduled in self.events:
-
-            if scheduled["step"] != current_step:
-                continue
-
-            event = scheduled["event"].copy()
-            event["step"] = current_step
-            event_type = event["event_type"]
-
-            if event_type == "WIND_SHIFT":
-
-                self.simulator.update_environment(
-                    wind_direction=event["new_direction"],
-                    wind_speed=event["new_speed"]
-                )
-
-            elif event_type == "UNIT_FAILURE":
-
-                result = mark_unit_failed(
-                    self.units,
-                    event["unit_id"]
-                )
-
-                event["result"] = result
-                self.reallocate_resources()
-
-            elif event_type == "SECONDARY_IGNITION":
-
-                self.simulator.add_ignition(event["location"])
-
-            event["status"] = "COMPLETED"
-            self.event_history.append(event)
-
-            print(f"\nEVENT: {event_type}")
-            print(event)
-
-    def reallocate_resources(self):
-
-        risk_grid = self.predictor.generate_risk_grid(
-            self.simulator.grid,
-            self.temperature,
-            self.humidity,
-            self.simulator.wind_speed
-        )
-
-        zones = []
-
-        for risk_name in ["Critical", "High", "Moderate"]:
-
-            candidates = []
-
-            for y, row in enumerate(risk_grid):
-                for x, score in enumerate(row):
-
-                    if self.predictor.get_category(score) == risk_name:
-                        candidates.append((score, x, y))
-
-            if candidates:
-
-                score, x, y = max(candidates)
-
-                zones.append({
-                    "name": f"{risk_name} Zone",
-                    "risk": risk_name,
-                    "location": (x, y)
-                })
-
-        for unit in self.units:
-            if unit.status == "Assigned":
-                unit.release_unit()
-
-        self.allocations = allocate_resources(
-            self.units,
-            zones
-        )
-
-        return self.allocations
-
-    def run_step(self):
-
-        next_step = self.simulator.simulation_step + 1
-
-        self.process_events(next_step)
-
-        stats = self.simulator.step()
-
-        risk_grid = self.predictor.generate_risk_grid(
-            self.simulator.grid,
-            self.temperature,
-            self.humidity,
-            self.simulator.wind_speed
-        )
-
-        risk_summary = self.predictor.get_summary(risk_grid)
-
-        result = {
-            "step": stats["step"],
-            "fire": stats,
-            "risk": risk_summary,
-            "temperature": self.simulator.temperature,
-            "humidity": self.simulator.humidity,
-            "wind_direction": self.simulator.wind_direction,
-            "wind_speed": self.simulator.wind_speed,
-            "available_units": len(get_available_units(self.units)),
-            "failed_units": [
-                unit.unit_id
-                for unit in self.units
-                if unit.status == "Failed"
-            ]
+    unit_data = [
+        {
+            "unit_id": unit.unit_id,
+            "location": unit.location,
+            "water_capacity": unit.water_capacity,
+            "status": unit.status.lower()
         }
+        for unit in _firefighting_units
+    ]
 
-        self.results_history.append(result)
+    return calculate_analytics(
+        forest_data=_forest_data,
+        simulation_step=_simulation_step,
+        simulation_time=_simulation_time,
+        firefighting_units=unit_data,
+        fire_spread_history=_fire_spread_history
+    )
 
-        return result
 
-    def run_simulation(self, total_steps=15):
+# --------------------------------------------------
+# FIREFIGHTING UNIT MANAGEMENT
+# --------------------------------------------------
 
-        print("\nFIRELINE - PS1 COMPLETE SIMULATION")
-        print("=" * 55)
+def get_firefighting_units():
+    """Return current firefighting unit information."""
 
-        print(
-            "Initial environment:",
-            self.temperature,
-            "°C |",
-            self.humidity,
-            "% humidity |",
-            self.simulator.wind_direction,
-            self.simulator.wind_speed,
-            "km/h"
-        )
+    return [
+        unit.get_details()
+        for unit in _firefighting_units
+    ]
 
-        for _ in range(total_steps):
 
-            result = self.run_step()
+# --------------------------------------------------
+# RESOURCE OPTIMISATION
+# --------------------------------------------------
 
-            print(
-                f"\nSTEP {result['step']} | "
-                f"Burning: {result['fire']['burning_cells']} | "
-                f"Burned: {result['fire']['burned_cells']} | "
-                f"Risk: {result['risk']['average_risk']} | "
-                f"Wind: {result['wind_direction']} "
-                f"{result['wind_speed']} km/h"
+def allocate_firefighting_resources(fire_zones):
+    """Allocate units according to fire-zone priority."""
+
+    global _optimization_results
+
+    if not isinstance(fire_zones, list):
+        raise TypeError("fire_zones must be a list.")
+
+    for zone in fire_zones:
+
+        if not isinstance(zone, dict):
+            raise TypeError(
+                "Each fire zone must be a dictionary."
             )
 
-        print("\nSIMULATION COMPLETED")
-        print("Total events:", len(self.event_history))
-        print("Final fire statistics:", self.simulator.get_stats())
-        print("Final allocations:", self.allocations)
+        if not all(key in zone for key in ("name", "risk")):
+            raise ValueError(
+                "Each fire zone must contain name and risk."
+            )
 
-        return self.results_history
+        if zone["risk"] not in ("High", "Medium", "Low"):
+            raise ValueError(
+                "Fire zone risk must be High, Medium or Low."
+            )
+
+    allocation_result = allocate_resources(
+        _firefighting_units,
+        fire_zones
+    )
+
+    # Member 3's allocator returns a structured result dictionary.
+    # Keep this module's original public response shape for compatibility.
+    allocations = (
+        allocation_result.get("allocations", [])
+        if isinstance(allocation_result, dict)
+        else allocation_result
+    )
+
+    _optimization_results = {
+        "allocations": allocations,
+        "total_allocated_units": len(allocations),
+        "total_fire_zones": len(fire_zones),
+        "unassigned_zones": (
+            allocation_result.get("unassigned_zones", [])
+            if isinstance(allocation_result, dict)
+            else []
+        ),
+        "failed_units": (
+            allocation_result.get("failed_units", [])
+            if isinstance(allocation_result, dict)
+            else []
+        )
+    }
+
+    return deepcopy(_optimization_results)
 
 
-if __name__ == "__main__":
+def get_optimization_results():
+    """Return resource optimisation results."""
+    return deepcopy(_optimization_results)
 
-    manager = SimulationManager()
-    manager.run_simulation(total_steps=15)
+
+# --------------------------------------------------
+# UNIT MOVEMENT INTEGRATION
+# --------------------------------------------------
+
+def calculate_unit_distance(unit_location, fire_location):
+    """Calculate distance between a unit and fire location."""
+
+    return calculate_distance(
+        unit_location,
+        fire_location
+    )
+
+
+def find_nearest_firefighting_unit(fire_location):
+    """Find the nearest available firefighting unit."""
+
+    return find_nearest_unit(
+        _firefighting_units,
+        fire_location
+    )

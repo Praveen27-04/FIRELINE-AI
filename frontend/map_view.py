@@ -1,6 +1,10 @@
-﻿import streamlit as st
+﻿
+import streamlit as st
 import numpy as np
 import plotly.graph_objects as go
+
+from backend.simulation_manager import get_forest_data
+
 
 BACKGROUND = "#07130c"
 
@@ -21,46 +25,67 @@ RISK_COLORS = [
 ]
 
 
-def generate_forest(temperature=32, humidity=45, wind_speed=15):
-    rng = np.random.default_rng(42)
+def load_forest_data():
+    """Load and validate forest data from the backend."""
 
-    size = 64
-    y, x = np.mgrid[0:size, 0:size]
+    forest = get_forest_data()
 
-    terrain = (
-        8 * np.sin(x / 8)
-        + 6 * np.cos(y / 10)
-        + 3 * np.sin((x + y) / 7)
-        + rng.normal(0, 1.2, (size, size))
+    required_fields = [
+        "row",
+        "col",
+        "elevation",
+        "fire_risk"
+    ]
+
+    for field in required_fields:
+        if field not in forest:
+            raise ValueError(
+                f"Backend forest data is missing: {field}"
+            )
+
+    x = np.asarray(forest["col"])
+    y = np.asarray(forest["row"])
+
+    terrain = np.asarray(
+        forest["elevation"],
+        dtype=float
     )
 
-    vegetation = rng.uniform(25, 95, (size, size))
-    moisture = rng.uniform(15, 85, (size, size))
-
-    risk = (
-        temperature * 0.9
-        + (100 - humidity) * 0.35
-        + wind_speed * 0.45
-        + vegetation * 0.15
-        - moisture * 0.12
+    risk = np.asarray(
+        forest["fire_risk"],
+        dtype=float
     )
 
-    hotspot1 = np.exp(-((x - 25)**2 + (y - 30)**2) / 90)
-    hotspot2 = np.exp(-((x - 45)**2 + (y - 42)**2) / 65)
+    expected_shape = (64, 64)
 
-    risk = np.clip(
-        risk + hotspot1 * 38 + hotspot2 * 30,
-        0,
-        100
-    )
+    for name, array in [
+        ("X coordinates", x),
+        ("Y coordinates", y),
+        ("Elevation", terrain),
+        ("Fire risk", risk)
+    ]:
+        if array.shape != expected_shape:
+            raise ValueError(
+                f"{name} must have shape {expected_shape}, "
+                f"received {array.shape}"
+            )
+
+    if not np.isfinite(terrain).all():
+        raise ValueError("Elevation data contains invalid values.")
+
+    if not np.isfinite(risk).all():
+        raise ValueError("Fire risk data contains invalid values.")
+
+    if np.any((risk < 0) | (risk > 100)):
+        raise ValueError("Fire risk must be between 0 and 100.")
 
     return x, y, terrain, risk
 
 
 def create_terrain_chart(x, y, terrain, risk):
+
     fig = go.Figure()
 
-    # Green 3D forest elevation surface
     fig.add_trace(
         go.Surface(
             x=x,
@@ -77,7 +102,11 @@ def create_terrain_chart(x, y, terrain, risk):
                 specular=0.25,
                 fresnel=0.15
             ),
-            lightposition=dict(x=100, y=150, z=200),
+            lightposition=dict(
+                x=100,
+                y=150,
+                z=200
+            ),
             hovertemplate=(
                 "<b>🌲 FOREST TERRAIN</b><br>"
                 "X: %{x}<br>"
@@ -85,19 +114,19 @@ def create_terrain_chart(x, y, terrain, risk):
                 "Elevation: %{z:.2f}"
                 "<extra></extra>"
             ),
-            name="Green Forest Terrain"
+            name="Forest Terrain"
         )
     )
 
-    # Highlight elevated-risk cells with orange/red markers
     rows, cols = np.where(risk >= 60)
 
     if len(rows):
+
         fig.add_trace(
             go.Scatter3d(
                 x=cols,
                 y=rows,
-                z=terrain[rows, cols] + 0.7,
+                z=terrain[rows, cols] + 5,
                 mode="markers",
                 marker=dict(
                     size=3.5,
@@ -108,7 +137,7 @@ def create_terrain_chart(x, y, terrain, risk):
                     opacity=0.95,
                     colorbar=dict(
                         title=dict(
-                            text="RISK %",
+                            text="RISK SCORE",
                             font=dict(color="#eaffed")
                         ),
                         tickfont=dict(color="#c5dfce"),
@@ -118,12 +147,12 @@ def create_terrain_chart(x, y, terrain, risk):
                     )
                 ),
                 customdata=risk[rows, cols],
-                name="Elevated Risk Cells",
+                name="High Risk Cells",
                 hovertemplate=(
                     "<b>⚠️ SIMULATED RISK ZONE</b><br>"
                     "X: %{x}<br>"
                     "Y: %{y}<br>"
-                    "Risk: %{customdata:.1f}%"
+                    "Risk: %{customdata:.1f}/100"
                     "<extra></extra>"
                 )
             )
@@ -176,6 +205,7 @@ def create_terrain_chart(x, y, terrain, risk):
 
 
 def create_risk_heatmap(risk):
+
     fig = go.Figure(
         go.Heatmap(
             z=risk,
@@ -185,14 +215,14 @@ def create_risk_heatmap(risk):
             zmin=0,
             zmax=100,
             colorbar=dict(
-                title="RISK %",
+                title="RISK SCORE",
                 tickfont=dict(color="#d9fbe2")
             ),
             hovertemplate=(
                 "<b>🌲 FOREST CELL</b><br>"
                 "X: %{x}<br>"
                 "Y: %{y}<br>"
-                "Risk: %{z:.1f}%"
+                "Risk: %{z:.1f}/100"
                 "<extra></extra>"
             )
         )
@@ -224,23 +254,48 @@ def create_risk_heatmap(risk):
     return fig
 
 
-def render_forest_map(
-    temperature=32,
-    humidity=45,
-    wind_speed=15
-):
+
+def create_simulation_heatmap(grid, step):
+    """Display the abstract PS1 simulation grid."""
+    fig = go.Figure(
+        data=go.Heatmap(
+            z=grid,
+            colorscale=[
+                [0.00, "#174D32"],
+                [0.33, "#174D32"],
+                [0.34, "#FF9D36"],
+                [0.66, "#FF9D36"],
+                [0.67, "#626B78"],
+                [1.00, "#626B78"]
+            ],
+            zmin=0,
+            zmax=2,
+            showscale=False,
+            hovertemplate="Row: %{y}<br>Column: %{x}<br>State: %{z}<extra></extra>"
+        )
+    )
+
+    fig.update_layout(
+        title=f"PS1 Simulation Grid — Step {step}",
+        height=550,
+        margin=dict(l=10, r=10, t=55, b=10),
+        xaxis_title="Grid Column",
+        yaxis_title="Grid Row",
+        template="plotly_dark"
+    )
+
+    return fig
+
+def render_forest_map():
+
     st.markdown("### 🌲 3D FOREST DIGITAL TERRAIN")
 
     st.caption(
-        "🌳 64 × 64 GRID  |  🛰️ SYNTHETIC TERRAIN  |  "
+        "🌳 64 × 64 GRID  |  🛰️ BACKEND FOREST DATA  |  "
         "🔥 SIMULATED RISK VISUALIZATION"
     )
 
-    x, y, terrain, risk = generate_forest(
-        temperature,
-        humidity,
-        wind_speed
-    )
+    x, y, terrain, risk = load_forest_data()
 
     low = int(np.sum(risk < 40))
     moderate = int(np.sum((risk >= 40) & (risk < 60)))
@@ -267,26 +322,28 @@ def render_forest_map(
         color:#edfff1;
         font-size:13px;
     ">
-        <span>🟢 LOW: 0–39%</span>
-        <span>🟡 MODERATE: 40–59%</span>
-        <span>🟠 HIGH: 60–79%</span>
-        <span>🔴 CRITICAL: 80–100%</span>
+        <span>🟢 LOW: 0–39</span>
+        <span>🟡 MODERATE: 40–59</span>
+        <span>🟠 HIGH: 60–79</span>
+        <span>🔴 CRITICAL: 80–100</span>
     </div>
     """, unsafe_allow_html=True)
 
-    terrain_tab, risk_tab = st.tabs([
+    terrain_tab, risk_tab, simulation_tab = st.tabs([
         "🌄 3D GREEN TERRAIN",
-        "🗺️ 2D RISK HEATMAP"
+        "🗺️ 2D RISK HEATMAP",
+        "🔥 PS1 SIMULATION GRID"
     ])
 
     with terrain_tab:
+
         terrain_fig = create_terrain_chart(
             x, y, terrain, risk
         )
 
         st.plotly_chart(
             terrain_fig,
-            width="stretch",
+            use_container_width=True,
             config={
                 "scrollZoom": True,
                 "displayModeBar": True,
@@ -295,11 +352,12 @@ def render_forest_map(
         )
 
     with risk_tab:
+
         heatmap_fig = create_risk_heatmap(risk)
 
         st.plotly_chart(
             heatmap_fig,
-            width="stretch",
+            use_container_width=True,
             config={
                 "scrollZoom": True,
                 "displayModeBar": True,
@@ -308,8 +366,52 @@ def render_forest_map(
         )
 
     st.caption(
-        "⚠️ All terrain and risk values are synthetic. "
-        "Risk markers do not represent real fires or real geographic locations."
+        "⚠️ Forest terrain and risk values are synthetic "
+        "backend-generated data. They do not represent "
+        "real fires or geographic locations."
     )
 
+    with simulation_tab:
+        ps1_results = st.session_state.get("ps1_results", [])
+
+        if not ps1_results:
+            st.info("Run the PS1 mission from the Simulation Controls to view the simulation grid.")
+        else:
+            valid_steps = [
+                item for item in ps1_results
+                if isinstance(item, dict) and "grid" in item
+            ]
+
+            if not valid_steps:
+                st.warning("Grid snapshots are unavailable. Run the PS1 mission again.")
+            else:
+                selected_step = st.slider(
+                    "Select simulation step",
+                    min_value=0,
+                    max_value=len(valid_steps) - 1,
+                    value=len(valid_steps) - 1,
+                    key="ps1_grid_step"
+                )
+
+                selected_result = valid_steps[selected_step]
+                grid = selected_result["grid"]
+
+                st.caption(
+                    "Abstract educational simulation — "
+                    "not a real-world wildfire map."
+                )
+
+                st.plotly_chart(
+                    create_simulation_heatmap(
+                        grid,
+                        selected_result.get("step", selected_step + 1)
+                    ),
+                    use_container_width=True
+                )
+
+                st.markdown(
+                    "**Grid legend:** 🟩 Unburned | 🟧 Burning | ⬛ Burned"
+                )
+
     return risk
+

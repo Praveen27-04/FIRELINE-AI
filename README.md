@@ -1,87 +1,125 @@
-﻿# FIRELINE-AI
-## PS1 - THE WIND SHIFT
+# FIRELINE-AI
+## PS1 — THE WIND SHIFT
 
-FIRELINE-AI is an educational wildfire simulation prototype.
+FIRELINE-AI is an educational, deterministic wildfire-grid simulation prototype. It uses synthetic data and simplified rules. It is **not** a real-world wildfire forecast, emergency-response tool, or operational firefighting system.
 
-### Technology Stack
-- Python
+## Features
+
+- 64 × 64 synthetic grid (4,096 cells).
+- Rule-based environmental risk scoring (not trained machine learning).
+- PS1 event sequence: wind shift at step 5, F002 unit failure at step 8, and secondary ignition at step 11.
+- Synthetic response-unit allocation and deployment metrics.
+- Baseline and adapted scenario comparison.
+- Streamlit home page and command-centre dashboard.
+- Repeatable regression tests and a controlled allocation experiment.
+
+## Technology
+
+- Python 3.10 or later
 - Streamlit
-- Pandas
-- NumPy
+- NumPy and Pandas
 - Plotly
-- FastAPI
-- Uvicorn
-- SQLite
-- python-dotenv
 
-### Features
-- 64x64 grid-based fire simulation.
-- Rule-based environmental risk calculation.
-- Wind shift at step 5.
-- Unit F002 failure at step 8.
-- Secondary ignition at step 11.
-- Dynamic resource allocation.
-- Baseline vs adapted comparison.
-- Interactive Streamlit dashboard.
+## Setup
 
-### Verified Simulation
-Initial conditions: 32°C, 45% humidity, North wind at 15 km/h.
+Create and activate a virtual environment (recommended):
 
-Adapted results:
-- 15 simulation steps.
-- 28 burning cells.
-- 232 burned cells.
-- 260 total affected cells.
-- 11 fire fronts.
-- Average risk: 35.61.
+### Windows PowerShell
 
-### Resource Allocation
-- F003: High Zone.
-- F001: Moderate Zone.
-- F002: Failed.
-
-### Baseline vs Adapted
-| Metric | Baseline | Adapted |
-|---|---:|---:|
-| Affected cells | 180 | 260 |
-| Burning cells | 9 | 28 |
-| Fire fronts | 6 | 11 |
-| Average risk | 29.08 | 35.61 |
-
-The adapted scenario includes three additional mission events. It does not demonstrate improved fire containment.
-
-### Controlled Experiment
-The controlled experiment produced identical results for baseline and response-enabled configurations: 260 affected cells and 35.61 average risk.
-
-It validates reproducibility, not suppression effectiveness.
-
-### Architecture
-- ai_engine: Fire spread and risk.
-- agents: Unit management and allocation.
-- backend: Events and simulation.
-- frontend: Dashboard.
-- app: Application support.
-- tests: Controlled experiment.
-
-### Limitations
-- Synthetic educational data.
-- Rule-based risk prediction, not trained ML.
-- No real firefighting control.
-- Resource allocation does not modify fire spread.
-- Not a real-world wildfire prediction system.
-
-### Run
-Install dependencies:
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 pip install -r requirements.txt
+```
 
-Start dashboard:
+### macOS / Linux
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+## Run the dashboard
+
+From the project root (the folder containing `app.py`):
+
+```bash
 python -m streamlit run app.py
+```
 
-Run simulation:
+Streamlit prints a local URL in the terminal. Open that URL in your browser.
+
+## Run the simulation and tests
+
+Run the PS1 simulation:
+
+```bash
+python -m backend.ps1_simulation_manager
+```
+
+Run the baseline/adapted scenario comparison:
+
+```bash
 python -m backend.strategy_comparison
+```
 
-Run agent tests:
+Run the agent allocation demonstration:
+
+```bash
 python -m agents.test_agents
+```
 
-Run controlled experiment:
+Run all regression tests:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Run the controlled response-allocation experiment:
+
+```bash
 python -m tests.controlled_experiment
+```
+
+## Verified PS1 scenario behaviour
+
+The default 15-step synthetic mission executes these events:
+
+| Step | Event | Result |
+|---:|---|---|
+| 5 | Wind shift | North 15 km/h → South 35 km/h |
+| 8 | Unit failure | F002 marked unavailable |
+| 11 | Secondary ignition | Additional ignition at grid cell (48, 45) |
+
+With the current default seed and settings, the adapted run ends with 28 burning cells, 232 burned cells, 3,836 unburned cells, 260 total affected cells, and 11 fire fronts. These are simulation outputs, not real-world predictions.
+
+## How to interpret comparisons
+
+The dashboard's **Baseline** scenario runs without the injected PS1 events. The **Adapted** scenario includes the wind shift, unit failure, and secondary ignition. They share the same starting settings, but they do not represent identical event conditions; the difference must not be presented as proof that response actions improve or worsen containment.
+
+The controlled experiment instead runs the same PS1 events twice, with resource reallocation enabled and disabled. Current test results show identical fire-grid outcomes. This is expected because resource allocation currently records deployment assignments but does not feed back into fire propagation.
+
+## Project structure
+
+```text
+FIRELINE-AI-merged/
+├── app.py
+├── config.py
+├── requirements.txt
+├── agents/
+├── ai_engine/
+├── backend/
+├── frontend/
+└── tests/
+```
+
+## Limitations
+
+- Synthetic educational grid and simplified spread rules.
+- Risk prediction is rule-based, not trained ML.
+- Resource assignments do not change fire spread or demonstrate suppression effectiveness.
+- No real sensor feed, geospatial validation, or field-tested response model.
+- Not suitable for real-world fire prediction, dispatch, or safety decisions.

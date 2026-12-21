@@ -1,27 +1,19 @@
-﻿import streamlit as st
+"""FIRELINE-AI Streamlit application entry point."""
 
-from config import PROJECT_NAME, PROJECT_VERSION
+import streamlit as st
+
 from frontend.home import render_home
 
 st.set_page_config(
-    page_title=f"{PROJECT_NAME} | FIRELINE",
+    page_title="FIRELINE | THE WIND SHIFT",
     page_icon="🔥",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
-home_page = st.Page(
-    render_home,
-    title="Home",
-    icon="🏠",
-    default=True,
-)
+pages = [
+    st.Page(render_home, title="Home", icon="🔥", default=True),
+    st.Page("frontend/dashboard.py", title="Command Center", icon="🚒"),
+]
 
-dashboard_page = st.Page(
-    "frontend/dashboard.py",
-    title="Command Center",
-    icon="🔥",
-)
-
-navigation = st.navigation([home_page, dashboard_page])
-navigation.run()
+st.navigation(pages).run()

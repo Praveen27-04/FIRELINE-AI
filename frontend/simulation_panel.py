@@ -2,7 +2,7 @@
 import pandas as pd
 import plotly.graph_objects as go
 
-from backend.simulation_manager import SimulationManager
+from backend.ps1_simulation_manager import SimulationManager
 from backend.strategy_comparison import run_baseline, run_adapted
 
 
@@ -56,12 +56,14 @@ def render_simulation_panel(settings):
 
     with col2:
         run_button = st.button(
-            "? RUN PS1 MISSION",
+            "â–¶ RUN PS1 MISSION",
             use_container_width=True,
-            type="primary"
-        )
+            type="primary",
+            key="main_run_ps1",
+        ) or st.session_state.pop("ps1_run_requested", False)
 
     if run_button:
+        st.session_state["fireline_status"] = "Running"
 
         try:
             with st.spinner("Running PS1 simulation..."):
@@ -96,9 +98,13 @@ def render_simulation_panel(settings):
                     "adapted": adapted
                 }
 
+            st.session_state["fireline_status"] = "Completed"
+            st.session_state.pop("ps1_grid_step", None)
             st.success("PS1 mission and comparison completed.")
+            st.rerun()
 
         except Exception as error:
+            st.session_state["fireline_status"] = "Error"
             st.error(f"Simulation error: {error}")
             return
 
@@ -118,7 +124,7 @@ def render_simulation_panel(settings):
 
     e1, e2, e3, e4 = st.columns(4)
 
-    e1.metric("Temperature", f'{mission_environment["temperature"]} °C')
+    e1.metric("Temperature", f'{mission_environment["temperature"]} Â°C')
     e2.metric("Humidity", f'{mission_environment["humidity"]}%')
     e3.metric("Wind Speed", f'{mission_environment["wind_speed"]} km/h')
     e4.metric("Wind Direction", mission_environment["wind_direction"])
@@ -322,7 +328,7 @@ def render_simulation_panel(settings):
 
         st.caption(
             f'Both strategies started with: '
-            f'{mission_environment["temperature"]} °C | '
+            f'{mission_environment["temperature"]} Â°C | '
             f'{mission_environment["humidity"]}% humidity | '
             f'{mission_environment["wind_direction"]} '
             f'{mission_environment["wind_speed"]} km/h.'
@@ -362,5 +368,7 @@ def render_simulation_panel(settings):
         "assignments are synthetic model outputs. Resource assignments "
         "do not modify fire spread or establish containment effectiveness."
     )
+
+
 
 

@@ -1,6 +1,6 @@
-﻿from ai_engine.fire_spread import FireSpreadSimulator
+from ai_engine.fire_spread import FireSpreadSimulator
 from ai_engine.risk_prediction import RiskPredictor
-from backend.simulation_manager import SimulationManager
+from backend.ps1_simulation_manager import SimulationManager
 from backend.response_effect_model import ResponseEffectModel
 
 

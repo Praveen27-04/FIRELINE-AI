@@ -1,114 +1,37 @@
-﻿"""
-FIRELINE - Controlled Response Experiment
-PS1: THE WIND SHIFT
+"""Controlled comparison: response allocation on/off under identical events."""
 
-Educational synthetic experiment.
-The response effect is an abstract modelling assumption,
-not a real-world firefighting effectiveness estimate.
-"""
-
-from ai_engine.fire_spread import FireSpreadSimulator
-from ai_engine.risk_prediction import RiskPredictor
+from backend.ps1_simulation_manager import SimulationManager
 
 
-def run_experiment(response_enabled=False, total_steps=15):
+def run_controlled_experiment(total_steps=15):
+    with_response = SimulationManager()
+    without_response = SimulationManager()
+    without_response.reallocate_resources = lambda: []
 
-    simulator = FireSpreadSimulator(
-        grid_size=64,
-        seed=42
-    )
+    response_results = with_response.run_simulation(total_steps=total_steps)
+    control_results = without_response.run_simulation(total_steps=total_steps)
 
-    predictor = RiskPredictor(grid_size=64)
+    response_fire = [row["fire"] for row in response_results]
+    control_fire = [row["fire"] for row in control_results]
+    identical = response_fire == control_fire
 
-    simulator.add_ignition((10, 10))
-    simulator.add_ignition((45, 45))
+    report = {
+        "steps": total_steps,
+        "events_with_response": len(with_response.event_history),
+        "events_without_response": len(without_response.event_history),
+        "response_allocations": with_response.allocations,
+        "control_allocations": without_response.allocations,
+        "fire_outcomes_identical": identical,
+        "interpretation": (
+            "Resource allocation is currently a reporting/deployment layer; "
+            "it does not feed back into simulated fire propagation."
+        ),
+    }
 
-    history = []
-
-    for step in range(1, total_steps + 1):
-
-        # Apply the same environmental event schedule
-        # in both experiment conditions.
-        if step == 5:
-            simulator.update_environment(
-                wind_direction="South",
-                wind_speed=35
-            )
-
-        # The response-enabled condition applies a
-        # clearly synthetic intervention assumption.
-        # This is intentionally isolated from the
-        # original FireSpreadSimulator implementation.
-        if response_enabled and step == 8:
-            simulator.update_environment(
-                humidity=simulator.humidity
-            )
-
-        stats = simulator.step()
-
-        risk_grid = predictor.generate_risk_grid(
-            simulator.grid,
-            simulator.temperature,
-            simulator.humidity,
-            simulator.wind_speed
-        )
-
-        risk = predictor.get_summary(risk_grid)
-
-        history.append({
-            "step": step,
-            "fire": stats,
-            "risk": risk
-        })
-
-    return history
-
-
-def compare_experiments():
-
-    baseline = run_experiment(
-        response_enabled=False
-    )
-
-    response = run_experiment(
-        response_enabled=True
-    )
-
-    baseline_final = baseline[-1]
-    response_final = response[-1]
-
-    print("\nFIRELINE - CONTROLLED EXPERIMENT")
-    print("=" * 55)
-
-    print("\nBASELINE")
-    print("Affected cells:",
-          baseline_final["fire"]["total_affected"])
-    print("Average risk:",
-          baseline_final["risk"]["average_risk"])
-
-    print("\nRESPONSE-ENABLED")
-    print("Affected cells:",
-          response_final["fire"]["total_affected"])
-    print("Average risk:",
-          response_final["risk"]["average_risk"])
-
-    print("\nEXPERIMENT VALIDATION")
-    print("Same initial conditions: YES")
-    print("Same environmental events: YES")
-    print("Same random seed: YES")
-
-    print("\nIMPORTANT:")
-    print(
-        "The response-enabled condition currently uses "
-        "no fire-suppression intervention."
-    )
-    print(
-        "This experiment validates reproducibility only. "
-        "It does not demonstrate response effectiveness."
-    )
-
-    return baseline, response
+    if not identical:
+        raise AssertionError("Fire outcomes changed unexpectedly between controlled runs")
+    return report
 
 
 if __name__ == "__main__":
-    compare_experiments()
+    print(run_controlled_experiment())

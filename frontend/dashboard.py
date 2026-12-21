@@ -1,17 +1,23 @@
+
 import streamlit as st
+import numpy as np
+import pandas as pd
 
 from frontend.controls import render_controls
 from frontend.map_view import render_forest_map
 from frontend.analytics import render_analytics
 from frontend.simulation_panel import render_simulation_panel
 
+from backend.simulation_manager import get_forest_data
 
-st.set_page_config(
-    page_title="FIRELINE | Command Center",
-    page_icon="🔥",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
+
+# ==================================================
+# PAGE CONFIGURATION
+# ==================================================
+
+# ==================================================
+# CUSTOM CSS
+# ==================================================
 
 st.markdown("""
 <style>
@@ -111,10 +117,6 @@ div[data-testid="stMetricValue"] {
     color: #62ed91;
 }
 
-div[data-testid="stMetricDelta"] {
-    color: #a6d9b4;
-}
-
 div[data-testid="stButton"] button {
     background: linear-gradient(90deg, #16783b, #24b85c);
     color: white;
@@ -152,7 +154,10 @@ div[data-testid="stTabs"] button[aria-selected="true"] {
 """, unsafe_allow_html=True)
 
 
+# ==================================================
 # SIDEBAR CONTROLS
+# ==================================================
+
 settings = render_controls()
 
 temperature = settings["temperature"]
@@ -162,22 +167,33 @@ wind_direction = settings["wind_direction"]
 status = settings["status"]
 
 
+# ==================================================
 # HEADER
-st.markdown("""
+# ==================================================
+
+st.html("""
 <div class="hero">
     <div class="hero-title">🔥 FIRELINE</div>
+
     <div class="hero-subtitle">
-        AUTONOMOUS WILDFIRE SIMULATION & CONTAINMENT INTELLIGENCE
+        WILDFIRE SIMULATION &amp;
+        RESPONSE INTELLIGENCE
     </div>
+
     <br>
+
     <span class="status-online">
-        <span class="live-dot"></span> COMMAND CENTER ONLINE
+        <span class="live-dot"></span>
+        COMMAND CENTER ONLINE
     </span>
 </div>
-""", unsafe_allow_html=True)
+""")
 
 
+# ==================================================
 # SYSTEM OVERVIEW
+# ==================================================
+
 st.markdown(
     '<div class="section-label">🛰️ SYSTEM OVERVIEW</div>',
     unsafe_allow_html=True
@@ -195,7 +211,10 @@ with status_col3:
     st.metric("📡 TOTAL CELLS", "4,096")
 
 
+# ==================================================
 # ENVIRONMENTAL CONDITIONS
+# ==================================================
+
 st.markdown(
     '<div class="section-label">🌦️ ENVIRONMENTAL CONDITIONS</div>',
     unsafe_allow_html=True
@@ -216,20 +235,95 @@ with env4:
     st.metric("🧭 WIND DIRECTION", wind_direction)
 
 
-# FOREST MAP
+# ==================================================
+# FOREST INTELLIGENCE MAP
+# ==================================================
+
 st.markdown(
     '<div class="section-label">🗺️ FOREST INTELLIGENCE MAP</div>',
     unsafe_allow_html=True
 )
 
-risk = render_forest_map(
-    temperature,
-    humidity,
-    wind_speed
-)
+# Current map function accepts no positional arguments.
+render_forest_map()
 
 
+# ==================================================
+# EXTRACT FOREST RISK DATA
+# ==================================================
+
+def extract_risk_grid(data):
+    """
+    Extract risk values from the backend forest dataset
+    and convert them into a 64 x 64 NumPy array.
+    """
+
+    if isinstance(data, pd.DataFrame):
+
+        if "fire_risk" in data.columns:
+            values = data["fire_risk"].to_numpy()
+
+        elif "risk" in data.columns:
+            values = data["risk"].to_numpy()
+
+        else:
+            raise ValueError(
+                "Risk column not found. Available columns: "
+                f"{list(data.columns)}"
+            )
+
+    elif isinstance(data, dict):
+
+        if "fire_risk" in data:
+            values = data["fire_risk"]
+
+        elif "risk" in data:
+            values = data["risk"]
+
+        elif "forest_data" in data:
+            return extract_risk_grid(data["forest_data"])
+
+        else:
+            raise ValueError(
+                "Risk data not found in dictionary. "
+                f"Available keys: {list(data.keys())}"
+            )
+
+    else:
+        values = data
+
+    risk_array = np.asarray(values, dtype=float)
+
+    if risk_array.size == 4096:
+        risk_array = risk_array.reshape(64, 64)
+
+    if risk_array.shape != (64, 64):
+        raise ValueError(
+            f"Unexpected risk data shape: {risk_array.shape}. "
+            "Expected 64 x 64 or 4096 values."
+        )
+
+    if not np.isfinite(risk_array).all():
+        raise ValueError("Risk data contains invalid numeric values.")
+
+    return np.clip(risk_array, 0, 100)
+
+
+# Get actual backend-generated forest data.
+forest_data = get_forest_data()
+
+try:
+    risk = extract_risk_grid(forest_data)
+
+except (ValueError, TypeError, KeyError) as error:
+    st.error(f"Forest risk data error: {error}")
+    st.stop()
+
+
+# ==================================================
 # THREAT INTELLIGENCE
+# ==================================================
+
 st.markdown(
     '<div class="section-label">🚨 THREAT INTELLIGENCE</div>',
     unsafe_allow_html=True
@@ -276,7 +370,10 @@ with summary2:
     )
 
 
+# ==================================================
 # ANALYTICS
+# ==================================================
+
 st.markdown(
     '<div class="section-label">📈 ANALYTICS & INSIGHTS</div>',
     unsafe_allow_html=True
@@ -290,7 +387,10 @@ render_analytics(
 )
 
 
+# ==================================================
 # RESPONSE INTELLIGENCE
+# ==================================================
+
 st.markdown(
     '<div class="section-label">🚒 RESPONSE INTELLIGENCE</div>',
     unsafe_allow_html=True
@@ -299,7 +399,11 @@ st.markdown(
 response1, response2, response3 = st.columns(3)
 
 with response1:
-    st.metric("🚒 RESPONSE UNITS", "3", "Prototype units")
+    st.metric(
+        "🚒 RESPONSE UNITS",
+        "3",
+        "Prototype units"
+    )
 
 with response2:
     st.metric(
@@ -309,21 +413,41 @@ with response2:
     )
 
 with response3:
-    st.metric("🧠 SIMULATION CONTROL", status.upper())
+    st.metric(
+        "🧠 SIMULATION CONTROL",
+        str(status).upper()
+    )
 
+
+# ==================================================
+# DISCLAIMER
+# ==================================================
 
 st.info(
-    "ℹ️ FIRELINE currently uses synthetic environmental and forest data. "
-    "The dashboard visualizes simulation risk; it is not a real-world "
-    "wildfire detection or emergency-response system."
+    "ℹ️ FIRELINE currently uses synthetic environmental "
+    "and forest data. The dashboard visualizes simulated "
+    "wildfire risk. It is not a real-world wildfire detection "
+    "or emergency-response system."
 )
 
 
+# ==================================================
+# SIMULATION PANEL
+# ==================================================
+
 render_simulation_panel(settings)
 
+
+# ==================================================
 # FOOTER
-st.markdown("""
+# ==================================================
+
+st.html("""
 <div class="footer">
-    FIRELINE • AUTONOMOUS WILDFIRE INTELLIGENCE • HACKATHON PROTOTYPE
+    FIRELINE • AUTONOMOUS WILDFIRE INTELLIGENCE
+    • OOTY HACKS 2026
+    <br><br>
+    SYNTHETIC SIMULATION ENVIRONMENT
+    • NOT FOR REAL-WORLD FIRE RESPONSE
 </div>
-""", unsafe_allow_html=True)
+""")

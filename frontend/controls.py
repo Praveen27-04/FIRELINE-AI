@@ -1,55 +1,141 @@
-﻿
 import streamlit as st
+
+from backend.weather_manager import get_weather_data, reset_weather
+
+
+DIRECTION_LABELS = {
+    "N": "North",
+    "NE": "North-East",
+    "E": "East",
+    "SE": "South-East",
+    "S": "South",
+    "SW": "South-West",
+    "W": "West",
+    "NW": "North-West",
+}
+
+
+def clear_mission_results():
+    """Clear the completed PS1 mission from the current Streamlit session."""
+    keys = (
+        "ps1_results",
+        "ps1_events",
+        "ps1_allocations",
+        "ps1_comparison",
+        "ps1_environment",
+    )
+    for key in keys:
+        st.session_state.pop(key, None)
+
+    st.session_state["fireline_status"] = "Ready"
+
+
+def reset_interface():
+    """Reset weather controls and clear the current mission results."""
+    weather = reset_weather()
+
+    st.session_state["temperature"] = int(weather["temperature"])
+    st.session_state["humidity"] = int(weather["humidity"])
+    st.session_state["wind_speed"] = int(weather["wind_speed"])
+    st.session_state["wind_direction"] = DIRECTION_LABELS[
+        weather["wind_direction"]
+    ]
+
+    clear_mission_results()
 
 
 def render_controls():
+    """Render the environmental controls and real PS1 mission actions."""
 
     if "fireline_status" not in st.session_state:
-        st.session_state.fireline_status = "Ready"
+        st.session_state["fireline_status"] = "Ready"
+
+    if "temperature" not in st.session_state:
+        weather = get_weather_data()
+        st.session_state["temperature"] = int(weather["temperature"])
+        st.session_state["humidity"] = int(weather["humidity"])
+        st.session_state["wind_speed"] = int(weather["wind_speed"])
+        st.session_state["wind_direction"] = DIRECTION_LABELS[
+            weather["wind_direction"]
+        ]
 
     with st.sidebar:
-
         st.markdown("## 🎛️ COMMAND CENTER")
         st.caption("ENVIRONMENTAL CONFIGURATION")
 
         temperature = st.slider(
-            "🌡️ Temperature", 10, 50, 32,
-            format="%d °C"
+            "🌡️ Temperature",
+            min_value=10,
+            max_value=50,
+            format="%d °C",
+            key="temperature",
         )
 
         humidity = st.slider(
-            "💧 Humidity", 0, 100, 45,
-            format="%d%%"
+            "💧 Humidity",
+            min_value=0,
+            max_value=100,
+            format="%d%%",
+            key="humidity",
         )
 
         wind_speed = st.slider(
-            "🌬️ Wind Speed", 0, 60, 15,
-            format="%d km/h"
+            "🌬️ Wind Speed",
+            min_value=0,
+            max_value=60,
+            format="%d km/h",
+            key="wind_speed",
         )
 
         wind_direction = st.selectbox(
             "🧭 Wind Direction",
             [
-                "North", "South", "East", "West",
-                "North-East", "North-West",
-                "South-East", "South-West"
-            ]
+                "North",
+                "North-East",
+                "East",
+                "South-East",
+                "South",
+                "South-West",
+                "West",
+                "North-West",
+            ],
+            key="wind_direction",
         )
 
         st.divider()
-        st.markdown("### SIMULATION")
+        st.markdown("### SIMULATION CONTROLS")
 
-        if st.button("▶ START SIMULATION", use_container_width=True):
-            st.session_state.fireline_status = "Running"
+        if st.button(
+            "▶ RUN PS1 MISSION",
+            use_container_width=True,
+            type="primary",
+            key="sidebar_run_ps1",
+        ):
+            st.session_state["ps1_run_requested"] = True
 
-        if st.button("Ⅱ PAUSE SIMULATION", use_container_width=True):
-            st.session_state.fireline_status = "Paused"
+        if st.button(
+            "↻ CLEAR MISSION RESULTS",
+            use_container_width=True,
+            key="sidebar_clear_ps1",
+        ):
+            clear_mission_results()
 
-        if st.button("↻ RESET SIMULATION", use_container_width=True):
-            st.session_state.fireline_status = "Ready"
+        st.button(
+            "⟲ RESET ENVIRONMENT",
+            use_container_width=True,
+            key="sidebar_reset_environment",
+            on_click=reset_interface,
+        )
 
         st.caption(
-            f"STATUS: {st.session_state.fireline_status.upper()}"
+            f"MISSION STATUS: "
+            f"{st.session_state['fireline_status'].upper()}"
+        )
+
+        st.info(
+            "Run PS1 Mission executes the 15-step educational simulation. "
+            "Clear Mission Results removes the displayed run. "
+            "Reset Environment restores the default weather settings."
         )
 
     return {
@@ -57,5 +143,5 @@ def render_controls():
         "humidity": humidity,
         "wind_speed": wind_speed,
         "wind_direction": wind_direction,
-        "status": st.session_state.fireline_status
+        "status": st.session_state["fireline_status"],
     }
