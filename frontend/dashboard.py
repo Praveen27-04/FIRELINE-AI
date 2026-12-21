@@ -31,6 +31,7 @@ header[data-testid="stHeader"] {
     background: transparent;
 }
 
+/* SIDEBAR */
 section[data-testid="stSidebar"] {
     background: linear-gradient(180deg, #0c2114, #07120b);
     border-right: 1px solid #28583a;
@@ -46,6 +47,51 @@ section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
     color: #FFFFFF !important;
 }
 
+/* NEON CYAN SIDEBAR TOGGLE */
+[data-testid="stSidebarCollapseButton"],
+[data-testid="stSidebarExpandButton"] {
+    background: #071d24 !important;
+    border: 1px solid #00f5ff !important;
+    border-radius: 10px !important;
+    opacity: 1 !important;
+    box-shadow:
+        0 0 6px #00f5ff,
+        0 0 14px rgba(0, 245, 255, 0.7),
+        inset 0 0 8px rgba(0, 245, 255, 0.2) !important;
+    transition: all 0.25s ease !important;
+}
+
+[data-testid="stSidebarCollapseButton"] svg,
+[data-testid="stSidebarExpandButton"] svg {
+    color: #ffffff !important;
+    fill: #ffffff !important;
+    stroke: #ffffff !important;
+    filter: drop-shadow(0 0 5px #00f5ff);
+}
+
+[data-testid="stSidebarCollapseButton"]:hover,
+[data-testid="stSidebarExpandButton"]:hover {
+    background: #003b32 !important;
+    border-color: #39ff14 !important;
+    box-shadow:
+        0 0 8px #39ff14,
+        0 0 18px #39ff14,
+        0 0 30px rgba(57, 255, 20, 0.6) !important;
+    transform: scale(1.06);
+}
+
+/* SIDEBAR SCROLLBAR */
+[data-testid="stSidebar"] [data-testid="stSidebarContent"]::-webkit-scrollbar {
+    width: 9px;
+}
+
+[data-testid="stSidebar"] [data-testid="stSidebarContent"]::-webkit-scrollbar-thumb {
+    background: #00f5ff;
+    border-radius: 10px;
+    box-shadow: 0 0 8px #00f5ff;
+}
+
+/* MAIN CONTENT */
 .block-container {
     max-width: 1600px;
     padding-top: 1.5rem;
@@ -56,6 +102,7 @@ h1, h2, h3 {
     color: #e9f5ed !important;
 }
 
+/* HERO */
 .hero {
     padding: 35px;
     border: 1px solid #32784a;
@@ -92,6 +139,7 @@ h1, h2, h3 {
     margin-top: 20px;
 }
 
+/* SECTION LABELS */
 .section-label {
     color: #67e994;
     font-family: 'Orbitron', sans-serif;
@@ -102,6 +150,7 @@ h1, h2, h3 {
     margin: 30px 0 18px 0;
 }
 
+/* METRICS */
 div[data-testid="stMetric"] {
     background: linear-gradient(145deg, #142d1d, #0a1910);
     border: 1px solid #28583a;
@@ -117,6 +166,7 @@ div[data-testid="stMetricValue"] {
     color: #55ed8a;
 }
 
+/* BUTTONS */
 div[data-testid="stButton"] button {
     background: linear-gradient(90deg, #16783b, #24b85c);
     color: white;
@@ -130,15 +180,7 @@ div[data-testid="stButton"] button:hover {
     color: white;
 }
 
-.footer {
-    text-align: center;
-    color: #789783;
-    font-size: 11px;
-    letter-spacing: 1px;
-    padding: 30px 0 10px 0;
-}
-
-/* Custom sidebar mission guide */
+/* SIDEBAR MISSION GUIDE */
 .sidebar-note {
     background: linear-gradient(145deg, #123522, #0c2417);
     border: 1px solid #34784b;
@@ -160,52 +202,16 @@ div[data-testid="stButton"] button:hover {
     line-height: 1.6;
     margin: 8px 0;
 }
-/* Make sidebar collapse / expand arrow visible */
-[data-testid="stSidebarCollapseButton"] {
-    background: #16a34a !important;
-    border: 1px solid #4ade80 !important;
-    border-radius: 8px !important;
-    opacity: 1 !important;
+
+/* FOOTER */
+.footer {
+    text-align: center;
+    color: #789783;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 30px 0 10px 0;
 }
 
-[data-testid="stSidebarCollapseButton"] svg {
-    color: #ffffff !important;
-    fill: #ffffff !important;
-    stroke: #ffffff !important;
-}
-
-[data-testid="stSidebarCollapseButton"]:hover {
-    background: #15803d !important;
-    border-color: #86efac !important;
-}
-
-/* Improve sidebar scrollbar visibility */
-[data-testid="stSidebar"] [data-testid="stSidebarContent"]::-webkit-scrollbar {
-    width: 9px;
-}
-
-[data-testid="stSidebar"] [data-testid="stSidebarContent"]::-webkit-scrollbar-thumb {
-    background: #4ade80;
-    border-radius: 10px;
-}
-/* Sidebar collapse button - consistent across pages */
-[data-testid="stSidebarCollapseButton"] {
-    background: #0b1f16 !important;
-    border: 1px solid #4ade80 !important;
-    border-radius: 8px !important;
-    opacity: 1 !important;
-}
-
-[data-testid="stSidebarCollapseButton"] svg {
-    color: #ffffff !important;
-    fill: #ffffff !important;
-    stroke: #ffffff !important;
-}
-
-[data-testid="stSidebarCollapseButton"]:hover {
-    background: #166534 !important;
-    border-color: #86efac !important;
-}
 </style>
 """, unsafe_allow_html=True)
 
