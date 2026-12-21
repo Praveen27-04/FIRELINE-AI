@@ -1,7 +1,7 @@
 
 import streamlit as st
 
-from backend.weather_manager import update_weather, reset_weather
+from backend.weather_manager import get_weather_data, reset_weather
 
 
 DIRECTION_LABELS = {
@@ -15,22 +15,10 @@ DIRECTION_LABELS = {
     "NW": "North-West",
 }
 
-LABEL_TO_DIRECTION = {
-    value: key for key, value in DIRECTION_LABELS.items()
-}
-
-DIRECTIONS = list(DIRECTION_LABELS.values())
-
-DEFAULT_SETTINGS = {
-    "temperature": 32,
-    "humidity": 45,
-    "wind_speed": 15,
-    "wind_direction": "North",
-}
-
 
 def clear_mission_results():
-    """Clear completed mission results."""
+    """Clear the completed PS1 mission from the current session."""
+
     keys = (
         "ps1_results",
         "ps1_events",
@@ -45,80 +33,85 @@ def clear_mission_results():
     st.session_state["fireline_status"] = "Ready"
 
 
-def sync_weather():
-    """Synchronize sidebar settings with the backend."""
-    return update_weather(
-        temperature=st.session_state["temperature"],
-        humidity=st.session_state["humidity"],
-        wind_speed=st.session_state["wind_speed"],
-        wind_direction=LABEL_TO_DIRECTION[
-            st.session_state["wind_direction"]
-        ],
-    )
-
-
 def reset_interface():
-    """Restore default environmental settings."""
-    reset_weather()
+    """Reset weather controls and clear mission results."""
 
-    for key, value in DEFAULT_SETTINGS.items():
-        st.session_state[key] = value
+    weather = reset_weather()
+
+    st.session_state["temperature"] = int(weather["temperature"])
+    st.session_state["humidity"] = int(weather["humidity"])
+    st.session_state["wind_speed"] = int(weather["wind_speed"])
+
+    st.session_state["wind_direction"] = DIRECTION_LABELS[
+        weather["wind_direction"]
+    ]
 
     clear_mission_results()
 
 
 def render_controls():
-    """Render environmental controls and mission actions."""
+    """Render environmental controls and PS1 mission actions."""
 
     if "fireline_status" not in st.session_state:
         st.session_state["fireline_status"] = "Ready"
 
-    for key, value in DEFAULT_SETTINGS.items():
-        if key not in st.session_state:
-            st.session_state[key] = value
+    if "temperature" not in st.session_state:
+        weather = get_weather_data()
+
+        st.session_state["temperature"] = int(weather["temperature"])
+        st.session_state["humidity"] = int(weather["humidity"])
+        st.session_state["wind_speed"] = int(weather["wind_speed"])
+
+        st.session_state["wind_direction"] = DIRECTION_LABELS[
+            weather["wind_direction"]
+        ]
 
     with st.sidebar:
+
         st.markdown("## 🎛️ COMMAND CENTER")
         st.caption("ENVIRONMENTAL CONFIGURATION")
 
-        st.slider(
+        temperature = st.slider(
             "🌡️ Temperature",
             min_value=10,
             max_value=50,
             format="%d °C",
             key="temperature",
-            on_change=sync_weather,
         )
 
-        st.slider(
+        humidity = st.slider(
             "💧 Humidity",
             min_value=0,
             max_value=100,
             format="%d%%",
             key="humidity",
-            on_change=sync_weather,
         )
 
-        st.slider(
+        wind_speed = st.slider(
             "🌬️ Wind Speed",
             min_value=0,
             max_value=60,
             format="%d km/h",
             key="wind_speed",
-            on_change=sync_weather,
         )
 
-        st.selectbox(
+        wind_direction = st.selectbox(
             "🧭 Wind Direction",
-            DIRECTIONS,
+            [
+                "North",
+                "North-East",
+                "East",
+                "South-East",
+                "South",
+                "South-West",
+                "West",
+                "North-West",
+            ],
             key="wind_direction",
-            on_change=sync_weather,
         )
-
-        # Keep backend values synchronized on every render.
-        settings = sync_weather()
 
         st.divider()
+
         st.markdown("### SIMULATION CONTROLS")
 
         if st.button(
@@ -148,14 +141,20 @@ def render_controls():
             f"{st.session_state['fireline_status'].upper()}"
         )
 
-        st.info(
-            "Run PS1 Mission executes the 15-step educational simulation. "
-            "Clear Mission Results removes the displayed run. "
-            "Reset Environment restores default weather settings."
-        )
+        # Custom dark-green sidebar information box
+        st.markdown("""
+        <div class="sidebar-note">
+            <strong>MISSION GUIDE</strong>
+            <p>▶ Run PS1 Mission executes the 15-step educational simulation.</p>
+            <p>↻ Clear Mission Results removes the displayed run.</p>
+            <p>⟲ Reset Environment restores the default weather settings.</p>
+        </div>
+        """, unsafe_allow_html=True)
 
     return {
-        **settings,
-        "wind_direction": st.session_state["wind_direction"],
+        "temperature": temperature,
+        "humidity": humidity,
+        "wind_speed": wind_speed,
+        "wind_direction": wind_direction,
         "status": st.session_state["fireline_status"],
     }

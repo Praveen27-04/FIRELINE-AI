@@ -137,6 +137,30 @@ div[data-testid="stButton"] button:hover {
     letter-spacing: 1px;
     padding: 30px 0 10px 0;
 }
+
+/* Custom sidebar mission guide */
+.sidebar-note {
+    background: linear-gradient(145deg, #123522, #0c2417);
+    border: 1px solid #34784b;
+    border-radius: 12px;
+    padding: 15px;
+    margin-top: 12px;
+    color: #f0fff4 !important;
+}
+
+.sidebar-note strong {
+    color: #65ef98 !important;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.sidebar-note p {
+    color: #e4f3e8 !important;
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 8px 0;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
