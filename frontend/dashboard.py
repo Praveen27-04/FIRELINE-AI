@@ -160,7 +160,34 @@ div[data-testid="stButton"] button:hover {
     line-height: 1.6;
     margin: 8px 0;
 }
+/* Make sidebar collapse / expand arrow visible */
+[data-testid="stSidebarCollapseButton"] {
+    background: #16a34a !important;
+    border: 1px solid #4ade80 !important;
+    border-radius: 8px !important;
+    opacity: 1 !important;
+}
 
+[data-testid="stSidebarCollapseButton"] svg {
+    color: #ffffff !important;
+    fill: #ffffff !important;
+    stroke: #ffffff !important;
+}
+
+[data-testid="stSidebarCollapseButton"]:hover {
+    background: #15803d !important;
+    border-color: #86efac !important;
+}
+
+/* Improve sidebar scrollbar visibility */
+[data-testid="stSidebar"] [data-testid="stSidebarContent"]::-webkit-scrollbar {
+    width: 9px;
+}
+
+[data-testid="stSidebar"] [data-testid="stSidebarContent"]::-webkit-scrollbar-thumb {
+    background: #4ade80;
+    border-radius: 10px;
+}
 </style>
 """, unsafe_allow_html=True)
 
