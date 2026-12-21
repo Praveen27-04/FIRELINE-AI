@@ -188,6 +188,24 @@ div[data-testid="stButton"] button:hover {
     background: #4ade80;
     border-radius: 10px;
 }
+/* Sidebar collapse button - consistent across pages */
+[data-testid="stSidebarCollapseButton"] {
+    background: #0b1f16 !important;
+    border: 1px solid #4ade80 !important;
+    border-radius: 8px !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stSidebarCollapseButton"] svg {
+    color: #ffffff !important;
+    fill: #ffffff !important;
+    stroke: #ffffff !important;
+}
+
+[data-testid="stSidebarCollapseButton"]:hover {
+    background: #166534 !important;
+    border-color: #86efac !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
