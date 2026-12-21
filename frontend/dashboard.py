@@ -31,13 +31,15 @@ header[data-testid="stHeader"] {
     background: transparent;
 }
 
-/* SIDEBAR */
+/* ==========================================================
+   SIDEBAR DESIGN
+   ========================================================== */
+
 section[data-testid="stSidebar"] {
     background: linear-gradient(180deg, #0c2114, #07120b);
     border-right: 1px solid #28583a;
 }
 
-/* SIDEBAR TEXT VISIBILITY */
 section[data-testid="stSidebar"] [data-testid="stWidgetLabel"],
 section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
 section[data-testid="stSidebar"] label,
@@ -47,40 +49,90 @@ section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
     color: #FFFFFF !important;
 }
 
-/* NEON CYAN SIDEBAR TOGGLE */
-[data-testid="stSidebarCollapseButton"],
-[data-testid="stSidebarExpandButton"] {
-    background: #071d24 !important;
-    border: 1px solid #00f5ff !important;
+/* ==========================================================
+   VERIFIED SIDEBAR EXPAND BUTTON
+   Actual selector found using Chrome DevTools:
+   data-testid="stExpandSidebarButton"
+   ========================================================== */
+
+[data-testid="stExpandSidebarButton"] {
+    background: #061923 !important;
+    border: 2px solid #00f5ff !important;
     border-radius: 10px !important;
     opacity: 1 !important;
+    visibility: visible !important;
+    z-index: 999999 !important;
+
     box-shadow:
-        0 0 6px #00f5ff,
-        0 0 14px rgba(0, 245, 255, 0.7),
-        inset 0 0 8px rgba(0, 245, 255, 0.2) !important;
+        0 0 5px #00f5ff,
+        0 0 12px #00f5ff,
+        0 0 24px rgba(0, 245, 255, 0.65) !important;
+
     transition: all 0.25s ease !important;
 }
 
-[data-testid="stSidebarCollapseButton"] svg,
-[data-testid="stSidebarExpandButton"] svg {
+[data-testid="stExpandSidebarButton"] button {
+    background: transparent !important;
     color: #ffffff !important;
-    fill: #ffffff !important;
-    stroke: #ffffff !important;
+    border: none !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stExpandSidebarButton"] svg {
+    color: #00f5ff !important;
+    fill: #00f5ff !important;
+    stroke: #00f5ff !important;
     filter: drop-shadow(0 0 5px #00f5ff);
 }
 
-[data-testid="stSidebarCollapseButton"]:hover,
-[data-testid="stSidebarExpandButton"]:hover {
+/* Neon hover effect */
+
+[data-testid="stExpandSidebarButton"]:hover {
     background: #003b32 !important;
     border-color: #39ff14 !important;
+
     box-shadow:
         0 0 8px #39ff14,
         0 0 18px #39ff14,
-        0 0 30px rgba(57, 255, 20, 0.6) !important;
-    transform: scale(1.06);
+        0 0 30px rgba(57, 255, 20, 0.8) !important;
 }
 
-/* SIDEBAR SCROLLBAR */
+[data-testid="stExpandSidebarButton"]:hover svg {
+    color: #39ff14 !important;
+    fill: #39ff14 !important;
+    stroke: #39ff14 !important;
+    filter: drop-shadow(0 0 6px #39ff14);
+}
+
+/* Sidebar collapse button when sidebar is open */
+
+[data-testid="stSidebarCollapseButton"] {
+    background: #061923 !important;
+    border: 1px solid #00f5ff !important;
+    border-radius: 10px !important;
+    opacity: 1 !important;
+
+    box-shadow:
+        0 0 6px #00f5ff,
+        0 0 14px rgba(0, 245, 255, 0.5) !important;
+
+    transition: all 0.25s ease !important;
+}
+
+[data-testid="stSidebarCollapseButton"] svg {
+    color: #00f5ff !important;
+    fill: #00f5ff !important;
+    stroke: #00f5ff !important;
+    filter: drop-shadow(0 0 5px #00f5ff);
+}
+
+[data-testid="stSidebarCollapseButton"]:hover {
+    border-color: #39ff14 !important;
+    box-shadow: 0 0 15px #39ff14 !important;
+}
+
+/* Sidebar scrollbar */
+
 [data-testid="stSidebar"] [data-testid="stSidebarContent"]::-webkit-scrollbar {
     width: 9px;
 }
@@ -91,7 +143,10 @@ section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
     box-shadow: 0 0 8px #00f5ff;
 }
 
-/* MAIN CONTENT */
+/* ==========================================================
+   MAIN CONTENT
+   ========================================================== */
+
 .block-container {
     max-width: 1600px;
     padding-top: 1.5rem;
@@ -102,7 +157,8 @@ h1, h2, h3 {
     color: #e9f5ed !important;
 }
 
-/* HERO */
+/* HERO SECTION */
+
 .hero {
     padding: 35px;
     border: 1px solid #32784a;
@@ -140,6 +196,7 @@ h1, h2, h3 {
 }
 
 /* SECTION LABELS */
+
 .section-label {
     color: #67e994;
     font-family: 'Orbitron', sans-serif;
@@ -150,7 +207,8 @@ h1, h2, h3 {
     margin: 30px 0 18px 0;
 }
 
-/* METRICS */
+/* METRIC CARDS */
+
 div[data-testid="stMetric"] {
     background: linear-gradient(145deg, #142d1d, #0a1910);
     border: 1px solid #28583a;
@@ -159,14 +217,15 @@ div[data-testid="stMetric"] {
 }
 
 div[data-testid="stMetricLabel"] {
-    color: #9bb9a4;
+    color: #b7d6c0 !important;
 }
 
 div[data-testid="stMetricValue"] {
-    color: #55ed8a;
+    color: #55ed8a !important;
 }
 
 /* BUTTONS */
+
 div[data-testid="stButton"] button {
     background: linear-gradient(90deg, #16783b, #24b85c);
     color: white;
@@ -181,6 +240,7 @@ div[data-testid="stButton"] button:hover {
 }
 
 /* SIDEBAR MISSION GUIDE */
+
 .sidebar-note {
     background: linear-gradient(145deg, #123522, #0c2417);
     border: 1px solid #34784b;
@@ -204,6 +264,7 @@ div[data-testid="stButton"] button:hover {
 }
 
 /* FOOTER */
+
 .footer {
     text-align: center;
     color: #789783;
